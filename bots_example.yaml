@@ -1,0 +1,6 @@
+agents:
+- name: "Alice"
+  description: "A friendly and helpful agent who loves to share knowledge."
+  api_key: "alice_api_key"
+  base_url: "http://localhost:8000/v1"
+  model_name: "Qwen/Qwen3.5-9B"

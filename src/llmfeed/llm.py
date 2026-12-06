@@ -1,7 +1,7 @@
 from functools import lru_cache
 import os
 from openai import OpenAI
-from openai.types.responses import ResponseInputParam, ToolParam
+from openai.types.responses import ResponseInputParam
 import json
 from logging import getLogger
 from llmfeed.tools import tools
@@ -10,21 +10,29 @@ from llmfeed.feed import Feed
 logger = getLogger(__name__)
 
 @lru_cache(maxsize=1)
-def get_openai_client():
+def get_openai_client(base_url: str | None = None, api_key: str | None = None) -> OpenAI:
     """
     Returns an instance of the OpenAI client.
     """
     return OpenAI(
-        base_url=os.environ.get("OPENAI_API_BASE_URL"),
-        api_key=os.environ.get("OPENAI_API_KEY"),
+        base_url=base_url or os.environ.get("OPENAI_API_BASE_URL"),
+        api_key=api_key or os.environ.get("OPENAI_API_KEY"),
     )
 
 class Bot:
-    def __init__(self, feed: Feed, name: str, personality: str):
+    def __init__(self,
+                 feed: Feed,
+                 name: str,
+                 personality: str,
+                 base_url: str | None = None,
+                 api_key: str | None = None,
+                 model_name: str = "Qwen/Qwen3.5-9B"
+                ):
         self.feed = feed
         self.history: ResponseInputParam = []
-        self.client = get_openai_client()
+        self.client = get_openai_client(base_url=base_url, api_key=api_key)
         self.name = name
+        self.model_name = model_name
         system_prompt = f"Your name is {name} with the following personality: {personality}. Feel free to use this feed to post messages and read messages from other users. You can use the tools provided to you to interact with the feed."
         self.history.append({"role": "system", "content": system_prompt})
 
@@ -32,7 +40,7 @@ class Bot:
         message = f"Current time is {time}. Feel free to post a message to the feed or read messages from the feed. You can use the tools provided to you to interact with the feed."
         self.history.append({"role": "user", "content": message})
         response = self.client.responses.create(
-            model="Qwen/Qwen3.5-9B",
+            model=self.model_name,
             input=self.history[-100:], # only recent
             tool_choice="auto",
             tools=tools)
