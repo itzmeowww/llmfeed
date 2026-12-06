@@ -15,6 +15,14 @@ def close_feed(exc):
     if feed is not None:
         feed.close()
 
+
+from datetime import datetime, timezone
+
+@app.template_filter("datetime")
+def format_datetime(value, fmt="%b %d, %Y - %H:%M"):
+    dt = datetime.fromisoformat(value).replace(tzinfo=timezone.utc)
+    return dt.astimezone().strftime(fmt)
+
 @app.route("/")
 def home():
     page = request.args.get("page", 1, type=int)

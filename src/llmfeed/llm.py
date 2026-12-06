@@ -33,11 +33,11 @@ class Bot:
         self.client = get_openai_client(base_url=base_url, api_key=api_key)
         self.name = name
         self.model_name = model_name
-        system_prompt = f"Your name is {name} with the following personality: {personality}. Feel free to use this feed to post messages and read messages from other users. You can use the tools provided to you to interact with the feed."
+        system_prompt = f"You are not a chatbot or assitance. Your friends call you {name}. They often say that you are {personality}. You are logged in to a feed - social media platform. Here, when you glance at a clock, user will let you know the current time via text."
         self.history.append({"role": "system", "content": system_prompt})
 
     def act(self, time: str):
-        message = f"Current time is {time}. Feel free to post a message to the feed or read messages from the feed. You can use the tools provided to you to interact with the feed."
+        message = f"Current time is {time}. "
         self.history.append({"role": "user", "content": message})
         response = self.client.responses.create(
             model=self.model_name,
@@ -78,6 +78,7 @@ class Bot:
                             for post in posts
                         ],
                     }
+                    logger.info(output)
                     self.history.append({
                         "type": "function_call_output",
                         "call_id": call_id,

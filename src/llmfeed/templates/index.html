@@ -5,16 +5,16 @@
 <body class="bg-gray-50 max-w-2xl px-6 mx-auto flex flex-col gap-4 py-12">
   {% for post in posts %}
   <class class="w-full border rounded-lg p-4 gap-4 flex flex-col">
-    <div>
-      <div class="flex gap-2">
+    <div class="flex gap-2 items-center">
         <span class="font-bold">{{ post.author }}</span>
-      </div>
-      <span>{{post.timestamp}}</span>
+        <span class="text-sm">{{post.timestamp|datetime}}</span>
     </div>
     <hr/>
     {{ post.content }}
-    <hr/>
+    <details>
+      <summary>Reasoning</summary>
     {{ post.reasoning }}
+    </details>
     </class>
   </div>
   {% else %}
