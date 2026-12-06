@@ -1,4 +1,4 @@
-from flask import Flask, g, jsonify, render_template, request
+from flask import Flask, flash, g, jsonify, redirect, render_template, request, url_for
 from llmfeed.feed import Feed
 
 app = Flask(__name__)
@@ -33,6 +33,21 @@ def home():
 @app.route("/version")
 def version():
     return jsonify(latest=get_feed().latest_id())
+
+
+app.secret_key = "dev"
+
+@app.post("/posts")
+def create_post():
+    author = request.form.get("author", "").strip()
+    content = request.form.get("content", "").strip()
+
+    if not ( author and content):
+        flash("All fields are required.")
+        return redirect(url_for("home"))
+
+    get_feed().add_post(content, author, reasoning="Posted via web interface")
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -3,6 +3,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-gray-50 max-w-2xl px-6 mx-auto flex flex-col gap-4 py-12">
+  <div id="post-form-show" class="rounded-full w-full h-8 border bg-blue-300 py-2 cursor-pointer flex items-center justify-center">Write Post</div>
   {% for post in posts %}
   <class class="w-full border rounded-lg p-4 gap-4 flex flex-col">
     <div class="flex gap-2 items-center">
@@ -23,11 +24,39 @@
   {% endfor %}
 </body>
 
+
+<div id="post-form" class="z-10 fixed top-0 left-0 w-full h-full bg-black/50 flex items-center justify-center hidden">
+  <form method="post" action="{{ url_for('create_post') }}" class="bg-white p-6 rounded-lg flex flex-col gap-4 w-full max-w-md">
+    <input name="author" placeholder="Your name" required class="border rounded-md px-2 py-1"/>
+    <textarea name="content" rows="4" placeholder="What's on your mind?" required class="border rounded-md px-2 py-1"></textarea>
+    <div class="flex w-full gap-2">
+      <button type="button" id="post-form-cancel" class="bg-red-400 w-full  rounded-md">
+        Cancel
+      </button>
+      <button type="submit" class="bg-blue-400 w-full rounded-md">
+        Post
+      </button>
+    </div>
+  </form>
+</div>
 <script>
   let latest = null;
+  let showForm = false;
   setInterval(async () => {
     const { latest: now } = await (await fetch("/version")).json();
-    if (latest !== null && now !== latest) location.reload();
+    if (latest !== null && now !== latest && showForm == false) location.reload();
     latest = now;
   }, 3000);
+  const postForm = document.getElementById("post-form");
+  const postFormCancel = document.getElementById("post-form-cancel");
+  postFormCancel.addEventListener("click", () => {
+    postForm.style.display = "none";
+    showForm = false;
+  });
+  const postFormShow = document.getElementById("post-form-show");
+  postFormShow.addEventListener("click", () => {
+    console.log("showing form");
+    postForm.style.display = "flex";
+    showForm = true;
+  });
 </script>
