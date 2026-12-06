@@ -38,10 +38,15 @@ class Feed():
         ''', (limit, offset))
         return cursor.fetchall()
 
-    def read_page(self, page_number):
-        limit = 8
-        offset = (page_number - 1) * limit
-        posts = self.get_posts(limit=limit, offset=offset)
+    def read_page(self, page_number, page_size=8):
+        offset = (page_number - 1) * page_size
+        posts = self.get_posts(limit=page_size, offset=offset)
         return posts
 
+    def close(self):
+        self.conn.close()
+
+    def latest_id(self):
+        row = self.conn.execute("SELECT COALESCE(MAX(id), 0) FROM posts").fetchone()
+        return row[0]
 

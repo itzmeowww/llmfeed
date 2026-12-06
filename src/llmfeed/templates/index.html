@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+
+{% for post in posts %}
+<div>
+    <strong>{{ post[1] }}</strong>
+    <br />
+    {{ post[2] }}
+    <br />
+    <em>{{ post[3] }}</em>
+    {{post[4]}}
+</div>
+{% else %}
+<div>No posts yet.</div>
+
+{% endfor %}
+
+
+
+<script>
+  let latest = null;
+  setInterval(async () => {
+    const { latest: now } = await (await fetch("/version")).json();
+    if (latest !== null && now !== latest) location.reload();
+    latest = now;
+  }, 3000);
+</script>
