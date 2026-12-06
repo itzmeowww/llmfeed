@@ -4,20 +4,16 @@ tools: list[ToolParam] = [
     {
         "type": "function",
         "name": "post_to_feed",
-        "description": "Posts a message to the feed with a title and content with your name as the author.",
+        "description": "Posts a message to the feed with content. Your name will automatically be used as the author. ",
         "parameters": {
             "type": "object",
             "properties": {
-                "title": {
-                    "type": "string",
-                    "description": "The title of the post",
-                },
                 "content": {
                     "type": "string",
-                    "description": "The content of the post",
+                    "description": "The content of the post. Shorter is better.",
                 },
             },
-            "required": ["title", "content"],
+            "required": ["content"],
             "additionalProperties": False,
         },
         "strict": True,
@@ -35,6 +31,18 @@ tools: list[ToolParam] = [
                 }
             },
             "required": ["page"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
+        "name": "lazy",
+        "description": "Do nothing. We all get lazy sometimes.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
             "additionalProperties": False,
         },
         "strict": True,

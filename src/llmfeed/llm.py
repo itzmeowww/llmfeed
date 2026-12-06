@@ -33,19 +33,19 @@ class Bot:
         self.history.append({"role": "user", "content": message})
         response = self.client.responses.create(
             model="Qwen/Qwen3.5-9B",
-            input=self.history,
+            input=self.history[-100:], # only recent
             tool_choice="auto",
             tools=tools)
+
         for output in response.output:
-            print(">>output")
-            if output.type == "reasoning":
-                print("Reasoning")
-                for content in output.content or []:
-                    print(content.text)
             if output.type == "message":
-                print("Message")
+                print(">>>Message")
                 for content in output.content or []:
                     print(content)
+        reasoning_outputs = [output for output in response.output if output.type == "reasoning"]
+        reasoning_texts = [content.text for output in reasoning_outputs for content in output.content or []]
+        reasoning_text = "\n".join(reasoning_texts)
+        print(f">>>Reasoning:\n{reasoning_text}")
 
         tool_calls = [output for output in response.output if output.type == "function_call"]
 
@@ -63,29 +63,33 @@ class Bot:
                         "page": page,
                         "posts": [
                             {
-                                "title": post[1],
-                                "content": post[2],
-                                "author": post[3],
-                                "timestamp": post[4],
+                                "content": post.content,
+                                "author": post.author,
+                                "timestamp": post.timestamp,
                             }
                             for post in posts
                         ],
                     }
-
                     self.history.append({
                         "type": "function_call_output",
                         "call_id": call_id,
                         "output": json.dumps(output),
                     })
                 case "post_to_feed":
-                    title = args.get("title")
                     content = args.get("content")
-                    self.feed.add_post(title=title, content=content, author=self.name)
-                    logger.info(f"Posted to feed with title '{title}' for {self.name}")
+                    self.feed.add_post(content=content, author=self.name, reasoning=reasoning_text)
+                    logger.info(f"Posted to feed for {self.name}")
                     self.history.append({
                         "type": "function_call_output",
                         "call_id": call_id,
-                        "output": f"Posted to feed with title '{title}' for {self.name}",
+                        "output": f"Posted to feed",
+                    })
+                case "lazy":
+                    logger.info(f"{self.name} is being lazy.")
+                    self.history.append({
+                        "type": "function_call_output",
+                        "call_id": call_id,
+                        "output": f"Did nothing. Just being lazy.",
                     })
 
 
